@@ -30,6 +30,15 @@ fn vr_of(want: &MatchmakeSession) -> Option<u32> {
     (want.game_mode == WORLDWIDE_RACE && vr <= vr::MAX).then_some(vr)
 }
 
+/// What a status page calls a room a search opened. The numbers of the game's other modes are not known yet.
+fn kind(room: &MatchmakeSession) -> &'static str {
+    if room.game_mode == WORLDWIDE_RACE {
+        "race"
+    } else {
+        "match"
+    }
+}
+
 /// The game, for `server <args>`.
 pub fn game(args: &[String]) -> NexGame {
     let watch = vr::for_command(args).map(|store| -> npln_server::Watch {
@@ -43,6 +52,7 @@ pub fn game(args: &[String]) -> NexGame {
         access_key: ACCESS_KEY,
         game_server: GAME_SERVER,
         watch,
+        kind,
     }
 }
 
