@@ -3,7 +3,7 @@
 The online server for [MK8-online](https://github.com/InfinityMP/MK8-online): races with players around the world,
 friend rooms and 5-digit Room IDs, with Infinity accounts. Players connect to each other directly, and through the
 server's relay when their routers allow nothing direct.
-Part of [InfinityMP](https://github.com/InfinityMP) · Discord: https://discord.gg/8G8DEZ9Ukr
+Part of [InfinityMP](https://github.com/InfinityMP) · Discord: https://discord.gg/ZQqmRuD4MJ
 
 > **In development.** No official server is running yet. Rooms and races have been played between two players on one
 > PC; play between two homes is not tested yet.
