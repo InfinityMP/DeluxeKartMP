@@ -1,0 +1,78 @@
+# The server's release, built from source on GitHub's runners.
+#
+# Pushing the tag v<VERSION> tests and builds the server for Linux x86-64 and Windows, then publishes
+# deluxekartmp-server-<version>.zip and SHA256SUMS, with that version's CHANGELOG.md entry as the notes.
+# Run by hand, it only builds.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        # The older Ubuntu, so that the program also runs on older distributions (glibc 2.35).
+        os: [ubuntu-22.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+      - name: Tag matches VERSION
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        run: |
+          v="$(tr -d '\r\n' < VERSION)"
+          [ "$GITHUB_REF_NAME" = "v$v" ] || { echo "tag $GITHUB_REF_NAME but VERSION is $v"; exit 1; }
+          grep -q "^version = \"$v\"" rust/Cargo.toml || { echo "rust/Cargo.toml is not $v"; exit 1; }
+      - run: cargo test --locked --manifest-path rust/Cargo.toml
+      - run: cargo build --release --locked --manifest-path rust/Cargo.toml
+      - uses: actions/upload-artifact@v7
+        with:
+          name: server-${{ matrix.os }}
+          path: |
+            rust/target/release/server
+            rust/target/release/server.exe
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: built
+      - name: Package
+        run: |
+          v="$(tr -d '\r\n' < VERSION)"
+          root="deluxekartmp-server-$v"
+          mkdir -p "$root" dist
+          find built -type f \( -name server -o -name server.exe \) -exec cp -t "$root" {} +
+          test -s "$root/server" && test -s "$root/server.exe"
+          chmod +x "$root/server"
+          cp -r README.md LICENSE NOTICE.md CHANGELOG.md VERSION deploy "$root/"
+          "$root/server" host --help > /dev/null
+          zip -qr "dist/$root.zip" "$root"
+          (cd dist && sha256sum "$root.zip" > SHA256SUMS && cat SHA256SUMS)
+          awk -v v="$v" '$1 == "##" { f = ($2 == v); next } f' CHANGELOG.md > notes.md
+          grep -q '[^[:space:]]' notes.md || { echo "CHANGELOG.md has no entry for $v"; exit 1; }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release
+          path: dist/*
+      - name: Publish
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --verify-tag --title "DeluxeKartMP ${GITHUB_REF_NAME#v}" --notes-file notes.md dist/*

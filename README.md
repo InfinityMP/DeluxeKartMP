@@ -26,7 +26,8 @@ On Linux, with Docker:
     cp .env.example .env      # set DELUXEKARTMP_PUBLIC_IP
     docker compose up -d --build
 
-Anywhere else, build `rust/` and run `server host --public-ip <your IP>`. The first start creates the keys, the
+Anywhere else, take `server` (Linux x86-64) or `server.exe` (Windows) from the
+[latest release](https://github.com/InfinityMP/DeluxeKartMP/releases/latest) and run `server host --public-ip <your IP>`. The first start creates the keys, the
 certificate and the settings in the data folder; `server host --help` lists every option.
 
 Open these ports, and forward them on a home router:
