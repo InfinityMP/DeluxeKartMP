@@ -1,0 +1,11 @@
+# Local only: notes, plans, keys, logs, game copies. Never commit game data or private notes.
+.ai/
+research/
+scratch/
+local/
+.env
+*.db
+*.db-shm
+*.db-wal
+rust/target/
+deluxekartmp-data/

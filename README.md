@@ -1,0 +1,75 @@
+# DeluxeKartMP
+
+The online server for [MK8-online](https://github.com/InfinityMP/MK8-online): races with players around the world,
+friend rooms and 5-digit Room IDs, with Infinity accounts. Players connect to each other directly, and through the
+server's relay when their routers allow nothing direct.
+Part of [InfinityMP](https://github.com/InfinityMP) · Discord: https://discord.gg/8G8DEZ9Ukr
+
+> **In development.** No official server is running yet. Rooms and races have been played between two players on one
+> PC; play between two homes is not tested yet.
+
+## Play
+
+There is nothing to install from here: online play is part of InfinityMP's build of MK8-online.
+
+1. Have MK8-online set up and working.
+2. In its launcher, open **Online** and join with Discord. Your gamertag becomes your player name.
+3. Pick a server, go back to **Play** and press **Start game**.
+4. In the game, open the online menu: race worldwide, open a room for friends, or join one with its Room ID.
+
+## Host a server
+
+On Linux, with Docker:
+
+    git clone --recurse-submodules https://github.com/InfinityMP/DeluxeKartMP.git
+    cd DeluxeKartMP
+    cp .env.example .env      # set DELUXEKARTMP_PUBLIC_IP
+    docker compose up -d --build
+
+Anywhere else, build `rust/` and run `server host --public-ip <your IP>`. The first start creates the keys, the
+certificate and the settings in the data folder; `server host --help` lists every option.
+
+Open these ports, and forward them on a home router:
+
+| Port | For |
+|---|---|
+| TCP 7000 | seats: the launcher (change it with `--seat-bind`) |
+| TCP 44300 | the game server |
+| UDP 44300-44303 | NAT check: how players can reach each other |
+| UDP 12525 | relay, for players who cannot reach each other directly |
+
+The launcher shows the servers of Infinity's directory. To be listed there, a server uses Infinity's accounts and a
+public address: `--identity https://id.anarqz.dev --beholder https://beholder.anarqz.dev`.
+
+To run the two parts as services instead, see `deploy/server.toml.example` and `deploy/systemd/`.
+
+## Players' VR
+
+The server keeps each player's VR in `vr.db`, a SQLite file beside its `server.toml` (or where `DELUXEKARTMP_VR_DB`
+says). The game works the VR out itself and keeps it in the player's save; it tells the server whenever it looks for a
+worldwide race. So:
+
+- a race's result shows here at the player's *next* search;
+- the number is the word of the player's game. Show it, but decide nothing by it;
+- deleting a row changes nothing in the game.
+
+    sqlite3 vr.db "SELECT name, vr, best, searches, datetime(updated, 'unixepoch') FROM vr ORDER BY vr DESC LIMIT 10"
+
+It is personal data, like the registry: keep backups private.
+
+## Build
+
+    git submodule update --init
+    cargo test --manifest-path rust/Cargo.toml
+    cargo build --release --manifest-path rust/Cargo.toml
+
+The program is `rust/target/release/server`. `rust/rules` holds what is this game's own (names, sign-in, VR); all the
+rest is the shared [NobodyPlaysLonelyNow](https://github.com/InfinityMP/NobodyPlaysLonelyNow) engine in `npln/`.
+
+## Rules
+
+- No game data in this repository: code only.
+- Nothing here contacts the official servers of a platform or a game studio.
+- Not affiliated with, endorsed by or connected to the game's platform holder, publisher or developer.
+
+License: GPL-3.0-or-later. `NOTICE.md` says where the code comes from.

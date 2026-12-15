@@ -1,0 +1,15 @@
+[package]
+name = "deluxekartmp-server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+# The DeluxeKartMP server: `server` (Linux), `server.exe` (Windows).
+name = "server"
+path = "src/main.rs"
+
+[dependencies]
+deluxekartmp-rules = { path = "../rules" }
+npln-server.workspace = true
+tokio.workspace = true

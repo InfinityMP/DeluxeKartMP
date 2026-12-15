@@ -1,0 +1,56 @@
+## A DeluxeKartMP server run as two services: `server seat server.toml` and `server nex server.toml` (deploy/systemd).
+## `server host` writes a file like this by itself. Paths are relative to this file. Keys: `server keygen`.
+## Replace 203.0.113.5 with this machine's public IPv4.
+##
+## Ports (open them in every firewall on the way):
+##   tcp 7000          seat API (launchers, the server directory's checks)
+##   tcp 44300         the game server (TLS)
+##   udp 44300-44303   NAT check: how players can reach each other
+##   udp 12525         relay, for players who cannot reach each other directly
+
+[server]
+name = "My DeluxeKartMP server"
+bind = "0.0.0.0:44300"
+
+[seats]
+capacity = 50
+bind = "0.0.0.0:7000"
+lobby_endpoint = "203.0.113.5:44300"     # the game server, as players reach it
+lobby_tokens_file = "keys/lobby-tokens.txt"
+
+[registry]
+file = "/var/lib/deluxekartmp/registry.db"
+reserved_names = []
+expire_days = 30
+admin_token_file = "keys/admin-token.txt"
+
+[ticket]
+kid = "k1"
+private_key_file = "keys/seat-ed25519.key"
+public_keys = []                          # "k1:<public key>" as `server keygen` prints it
+
+[lobby]
+roster_url = "http://127.0.0.1:7000"      # the seat server, asked who still has a seat
+roster_token_file = "keys/lobby-tokens.txt"
+
+[nex]
+access_key = "09c1c475"
+game_server = 0x2B309E01
+host = "0.0.0.0"
+port = 44300
+public_host = "203.0.113.5"
+nat_check = ["203.0.113.5:44300", "203.0.113.5:44302"]
+relay_port = 12525
+
+[tls]
+cert = "keys/lobby-cert.pem"
+key = "keys/lobby-key.pem"
+
+# Infinity's accounts instead of this server's own, and a place in its server directory.
+# [identity]
+# url = "https://id.anarqz.dev"
+#
+# [announce]
+# endpoint = "http://203.0.113.5:7000"
+# beholder_url = "https://beholder.anarqz.dev"
+# region = "sa-east"

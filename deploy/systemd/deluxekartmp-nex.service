@@ -1,0 +1,27 @@
+# DeluxeKartMP: the game server, NAT check and relay.
+# Layout: /opt/deluxekartmp/{server, server.toml, keys/}, user `deluxekartmp`.
+[Unit]
+Description=DeluxeKartMP nex server
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=/opt/deluxekartmp/server.toml
+
+[Service]
+User=deluxekartmp
+WorkingDirectory=/opt/deluxekartmp
+ExecStart=/opt/deluxekartmp/server nex /opt/deluxekartmp/server.toml
+# every player's VR: the only file this service writes
+Environment=DELUXEKARTMP_VR_DB=/var/lib/deluxekartmp/vr.db
+StateDirectory=deluxekartmp
+StateDirectoryMode=0700
+Restart=always
+RestartSec=2
+LimitNOFILE=65536
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+MemoryMax=256M
+
+[Install]
+WantedBy=multi-user.target

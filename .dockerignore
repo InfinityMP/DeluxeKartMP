@@ -1,0 +1,7 @@
+.git
+.env
+**/target
+research
+scratch
+local
+deluxekartmp-data

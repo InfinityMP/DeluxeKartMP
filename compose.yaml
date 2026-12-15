@@ -1,0 +1,48 @@
+# Your own DeluxeKartMP server: seats and the game server, in one container (`server host`).
+#
+#   git submodule update --init
+#   cp .env.example .env      # set DELUXEKARTMP_PUBLIC_IP
+#   docker compose up -d --build
+#
+# Needs a Linux host (host networking: the server must see players' real addresses).
+# On Windows or macOS, build rust/ and run `server host` instead (README.md).
+
+name: deluxekartmp
+
+services:
+  server:
+    build:
+      context: .
+      dockerfile: deploy/docker/Dockerfile
+    image: deluxekartmp-server:local
+    network_mode: host
+    restart: unless-stopped
+    volumes:
+      - deluxekartmp-data:/data
+    ulimits:
+      nofile: 65536
+    environment:
+      DELUXEKARTMP_PUBLIC_IP: ${DELUXEKARTMP_PUBLIC_IP:?set DELUXEKARTMP_PUBLIC_IP in .env}
+      DELUXEKARTMP_NAME: ${DELUXEKARTMP_NAME:-deluxekartmp}
+      DELUXEKARTMP_CAPACITY: ${DELUXEKARTMP_CAPACITY:-50}
+      DELUXEKARTMP_SEAT_BIND: ${DELUXEKARTMP_SEAT_BIND:-0.0.0.0:7000}
+      DELUXEKARTMP_IDENTITY: ${DELUXEKARTMP_IDENTITY:-none}
+      DELUXEKARTMP_ENDPOINT: ${DELUXEKARTMP_ENDPOINT:-none}
+
+  # Optional HTTPS for the seat API: `docker compose --profile https up -d` with DELUXEKARTMP_DOMAIN set.
+  https:
+    image: caddy:2
+    profiles: ["https"]
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      DELUXEKARTMP_DOMAIN: ${DELUXEKARTMP_DOMAIN:-}
+    volumes:
+      - ./deploy/docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on:
+      - server
+
+volumes:
+  deluxekartmp-data:
+  caddy-data:

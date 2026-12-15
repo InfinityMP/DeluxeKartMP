@@ -1,0 +1,26 @@
+# DeluxeKartMP: seats, queue and signed tickets (HTTP).
+# Layout: /opt/deluxekartmp/{server, server.toml, keys/}, user `deluxekartmp`.
+[Unit]
+Description=DeluxeKartMP seat server
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=/opt/deluxekartmp/server.toml
+
+[Service]
+User=deluxekartmp
+WorkingDirectory=/opt/deluxekartmp
+ExecStart=/opt/deluxekartmp/server seat /opt/deluxekartmp/server.toml
+# the registry ([registry] file = "/var/lib/deluxekartmp/registry.db")
+StateDirectory=deluxekartmp
+StateDirectoryMode=0700
+Restart=always
+RestartSec=2
+LimitNOFILE=65536
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+MemoryMax=256M
+
+[Install]
+WantedBy=multi-user.target
