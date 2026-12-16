@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0
+
+- Players can see the open rooms in the in-game menu: their state, players and course. A room for friends is listed
+  only for who is in it, and a Room ID is shown only to the players of that room. This needs a build of MK8-online with
+  the Infinity menu; older builds play as before.
+- The player's game reports the course it is on, so the rooms of `GET /seat/v1/lobbies` now carry the course's number,
+  and a room counts as racing when a player in it reports a course.
+- Not tested yet: courses and the room list in a real race. They were tested with stand-in players.
+
 ## 0.2.0
 
 - A status page on the same machine can read the live rooms: worldwide or friends only, their players, and who is
