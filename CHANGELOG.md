@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0
+
+- A status page on the same machine can read the live rooms: worldwide or friends only, their players, and who is
+  online in no room (`GET /seat/v1/lobbies`, with the token of `[seats] stats_token_file`).
+- A room also says whether a race is on. This is not confirmed in a real race between two homes yet, and the course is
+  not known to the server.
+- The log has a `match progress` line with what the host's game reports about a race.
+- Known problem: the first races between two homes were cut off when one player's game stopped for about 25 seconds.
+  This version does not change that.
+
 ## 0.1.0
 
 - The first DeluxeKartMP server for MK8-online: sign-in with a seat, worldwide matchmaking, friend rooms, joining a

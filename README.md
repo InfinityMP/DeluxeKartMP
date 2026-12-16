@@ -5,8 +5,8 @@ friend rooms and 5-digit Room IDs, with Infinity accounts. Players connect to ea
 server's relay when their routers allow nothing direct.
 Part of [InfinityMP](https://github.com/InfinityMP) · Discord: https://discord.gg/ZQqmRuD4MJ
 
-> **In development.** No official server is running yet. Rooms and races have been played between two players on one
-> PC; play between two homes is not tested yet.
+> **In development.** A first server is running for tests. Races between two homes have started, but the first ones were
+> cut off before the end; more than two players are not tested yet.
 
 ## Play
 
@@ -40,7 +40,12 @@ Open these ports, and forward them on a home router:
 | UDP 12525 | relay, for players who cannot reach each other directly |
 
 The launcher shows the servers of Infinity's directory. To be listed there, a server uses Infinity's accounts and a
-public address: `--identity https://id.anarqz.dev --beholder https://beholder.anarqz.dev`.
+public address: `--identity https://id.anarqz.dev --beholder https://beholder.anarqz.dev`. That address
+(`--endpoint`) must be `https://`: the launcher refuses a plain `http://` server. `docker compose --profile https up -d`
+sets HTTPS up, with a domain pointing at the machine.
+
+A status page on the same machine can read the live rooms and who is online from `GET /seat/v1/lobbies`, with the token
+in the file that `[seats] stats_token_file` names.
 
 To run the two parts as services instead, see `deploy/server.toml.example` and `deploy/systemd/`.
 

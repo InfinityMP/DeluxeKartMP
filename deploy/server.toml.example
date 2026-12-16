@@ -17,6 +17,7 @@ capacity = 50
 bind = "0.0.0.0:7000"
 lobby_endpoint = "203.0.113.5:44300"     # the game server, as players reach it
 lobby_tokens_file = "keys/lobby-tokens.txt"
+# stats_token_file = "keys/stats-token.txt"  # lets a status page on this machine read GET /seat/v1/lobbies
 
 [registry]
 file = "/var/lib/deluxekartmp/registry.db"
@@ -51,6 +52,6 @@ key = "keys/lobby-key.pem"
 # url = "https://id.anarqz.dev"
 #
 # [announce]
-# endpoint = "http://203.0.113.5:7000"
+# endpoint = "https://play.example.net"    # https only: the launcher refuses plain http
 # beholder_url = "https://beholder.anarqz.dev"
 # region = "sa-east"

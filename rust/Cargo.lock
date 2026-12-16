@@ -293,7 +293,7 @@ dependencies = [
 
 [[package]]
 name = "deluxekartmp-rules"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "npln-server",
  "product",
@@ -302,7 +302,7 @@ dependencies = [
 
 [[package]]
 name = "deluxekartmp-server"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "deluxekartmp-rules",
  "npln-server",
