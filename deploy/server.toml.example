@@ -50,6 +50,7 @@ key = "keys/lobby-key.pem"
 # Infinity's accounts instead of this server's own, and a place in its server directory.
 # [identity]
 # url = "https://id.anarqz.dev"
+# also_accept = ["https://play2.example.net"]  # this server's other seat addresses: tokens for them are taken too
 #
 # [announce]
 # endpoint = "https://play.example.net"    # https only: the launcher refuses plain http

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.3
+
+- `[identity] also_accept`: the seat also takes tokens addressed to this server's other addresses, besides
+  `[announce] endpoint`. Lets the official server answer at `https://deluxekartmp.infinitymp.dev` as well as
+  `https://deluxekartmp.anarqz.dev`. Nothing changes without the setting. (NobodyPlaysLonelyNow f743dc2, on the
+  `nex-server` branch the server builds on.)
+
 ## 0.4.2
 
 - Fixes 0.4.1: a regional search (mode 3, now seen) carries 0 where a worldwide search carries the VR, and 0.4.1 took
