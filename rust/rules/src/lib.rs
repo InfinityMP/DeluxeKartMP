@@ -24,9 +24,10 @@ pub const GAME_SERVER: u32 = 0x2B30_9E01;
 
 /// A worldwide race, as the game names it when it looks for one (seen in its searches).
 const WORLDWIDE_RACE: u32 = 1;
-/// A regional race. The game (4.0.1) picks a course for modes 1 and 3 and a battle arena for 2 and 4; its online menu
-/// has World and Regional. So 3 is taken to be a regional race, not yet seen in a search. Regional races move the
-/// same VR as worldwide ones; battles have a VR of their own, left alone here.
+/// A regional race (seen in its searches since 0.4.1). The game (4.0.1) picks a course for modes 1 and 3 and a battle
+/// arena for 2 and 4. Regional races move the same VR as worldwide ones, but a regional search carries 0 where a
+/// worldwide one carries the VR: its race time counts, and the next worldwide search says what it did to the VR.
+/// Battles have a VR of their own, left alone here.
 const REGIONAL_RACE: u32 = 3;
 /// Where it puts the player's VR.
 const VR_ATTRIBUTE: usize = 1;
@@ -36,10 +37,10 @@ fn is_race(game_mode: u32) -> bool {
     matches!(game_mode, WORLDWIDE_RACE | REGIONAL_RACE)
 }
 
-/// The VR in a search for a race. Other searches are left alone until it is known what they carry.
+/// The VR in a search for a worldwide race, the only search known to carry it.
 fn vr_of(want: &MatchmakeSession) -> Option<u32> {
     let vr = *want.attribs.get(VR_ATTRIBUTE)?;
-    (is_race(want.game_mode) && vr <= vr::MAX).then_some(vr)
+    (want.game_mode == WORLDWIDE_RACE && vr <= vr::MAX).then_some(vr)
 }
 
 /// What a status page calls a room a search opened. The numbers of the game's other modes are not confirmed yet.
@@ -109,10 +110,19 @@ mod tests {
             ..Default::default()
         };
         assert_eq!(vr_of(&want), Some(1000));
-        want.game_mode = REGIONAL_RACE;
-        assert_eq!(vr_of(&want), Some(1000), "a regional race");
-        want.game_mode = 4;
-        assert_eq!(vr_of(&want), None, "a battle");
+        // As the game sends them (0.4.1 log): a regional race and a battle carry 0 there, not the VR.
+        let regional = MatchmakeSession {
+            game_mode: REGIONAL_RACE,
+            attribs: vec![0, 0, 269_553_958, 0, 6400, 0],
+            ..Default::default()
+        };
+        assert_eq!(vr_of(&regional), None, "a regional race carries no VR");
+        let battle = MatchmakeSession {
+            game_mode: 4,
+            attribs: vec![0, 0, 269_553_964, 0, 6400, 0],
+            ..Default::default()
+        };
+        assert_eq!(vr_of(&battle), None, "a battle");
         want.game_mode = 1;
         want.attribs[1] = u32::MAX;
         assert_eq!(vr_of(&want), None, "no VR the game can have");

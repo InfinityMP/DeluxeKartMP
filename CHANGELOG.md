@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.2
+
+- Fixes 0.4.1: a regional search (mode 3, now seen) carries 0 where a worldwide search carries the VR, and 0.4.1 took
+  that 0 as the player's VR. Only worldwide searches say the VR again. Regional race time still counts; the next
+  worldwide search says what those races did to the VR.
+
 ## 0.4.1
 
 - Regional races count toward VR, like worldwide ones. The game (4.0.1) picks a course for session modes 1 and 3 and a battle
