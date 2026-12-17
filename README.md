@@ -53,13 +53,21 @@ To run the two parts as services instead, see `deploy/server.toml.example` and `
 
 The server keeps each player's VR in `vr.db`, a SQLite file beside its `server.toml` (or where `DELUXEKARTMP_VR_DB`
 says). The game works the VR out itself and keeps it in the player's save; it tells the server whenever it looks for a
-worldwide race. So:
+worldwide race. A save can say anything, so the `vr` column is the server's own number:
 
-- a race's result shows here at the player's *next* search;
-- the number is the word of the player's game. Show it, but decide nothing by it;
-- deleting a row changes nothing in the game.
+- everyone starts at 1000 here, whatever their game says;
+- the server counts the time each player spends in a worldwide room with somebody else;
+- at the next search, the VR here moves as much as the game's moved since its last search, but by no more than 60 a
+  race (100 seconds of racing), up or down. `DELUXEKARTMP_VR_PER_RACE` changes the 60.
 
-    sqlite3 vr.db "SELECT name, vr, best, searches, datetime(updated, 'unixepoch') FROM vr ORDER BY vr DESC LIMIT 10"
+So a race's result shows here at the player's *next* search, and a game that says 99,999 gets one race's worth at a
+time. `claimed` keeps what the game said, `raced_total` the seconds raced, and `cut` how often a change was cut short.
+It is a ceiling, not a referee: a game can still lie by less than that. Deleting a row changes nothing in the game.
+
+A server newer than 0.3.0 starts everyone again at 1000 the first time it opens an older `vr.db`; what their games said
+stays in `claimed`.
+
+    sqlite3 vr.db "SELECT name, vr, claimed, cut, round(raced_total / 60) AS minutes, datetime(updated, 'unixepoch') FROM vr ORDER BY vr DESC LIMIT 10"
 
 It is personal data, like the registry: keep backups private.
 

@@ -2,7 +2,10 @@
 
 pub mod vr;
 
-use npln_server::{MatchmakeSession, NexGame};
+use std::sync::{Arc, Mutex};
+use std::time::Instant;
+
+use npln_server::{MatchmakeSession, NexGame, RoomNow};
 
 /// Seat tickets start with `dkm1.`, the server reads `DELUXEKARTMP_*` and keeps its files in `deluxekartmp-data`.
 /// Beholder and the Identity Provider know the game as `deluxekartmp`.
@@ -39,12 +42,38 @@ fn kind(room: &MatchmakeSession) -> &'static str {
     }
 }
 
+/// The players racing worldwide in these rooms: those of every room a search opened for a worldwide race, with at
+/// least two players.
+fn racing(rooms: &[RoomNow<'_>]) -> Vec<String> {
+    rooms
+        .iter()
+        .filter(|r| !r.made && r.session.game_mode == WORLDWIDE_RACE && r.players.len() >= 2)
+        .flat_map(|r| r.players.iter().cloned())
+        .collect()
+}
+
 /// The game, for `server <args>`.
 pub fn game(args: &[String]) -> NexGame {
-    let watch = vr::for_command(args).map(|store| -> npln_server::Watch {
+    let store = vr::for_command(args).map(Arc::new);
+    let watch = store.clone().map(|store| -> npln_server::Watch {
         Box::new(move |name, id, want| {
             if let Some(vr) = vr_of(want) {
                 store.saw(name, id, vr);
+            }
+        })
+    });
+    // Each look at the rooms counts the time since the last one for whoever races now.
+    let rooms = store.map(|store| -> npln_server::Look {
+        let last = Mutex::new(None::<Instant>);
+        Box::new(move |rooms| {
+            let now = Instant::now();
+            let mut last = last.lock().unwrap_or_else(|e| e.into_inner());
+            if let Some(then) = last.replace(now) {
+                let secs = now
+                    .duration_since(then)
+                    .as_secs_f64()
+                    .min(vr::MAX_STEP_SECS);
+                store.raced(racing(rooms), secs);
             }
         })
     });
@@ -53,6 +82,7 @@ pub fn game(args: &[String]) -> NexGame {
         game_server: GAME_SERVER,
         watch,
         kind,
+        rooms,
     }
 }
 
@@ -76,5 +106,41 @@ mod tests {
         assert_eq!(vr_of(&want), None, "not a worldwide race");
         want.attribs.clear();
         assert_eq!(vr_of(&want), None);
+    }
+
+    #[test]
+    fn only_worldwide_races_with_somebody_count() {
+        let race = MatchmakeSession {
+            game_mode: WORLDWIDE_RACE,
+            ..Default::default()
+        };
+        let other = MatchmakeSession {
+            game_mode: 2,
+            ..Default::default()
+        };
+        let names = |n: &[&str]| n.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        let rooms = [
+            RoomNow {
+                session: &race,
+                made: false,
+                players: names(&["Ana", "Bia"]),
+            },
+            RoomNow {
+                session: &race,
+                made: false,
+                players: names(&["Cid"]),
+            },
+            RoomNow {
+                session: &race,
+                made: true,
+                players: names(&["Dora", "Eli"]),
+            },
+            RoomNow {
+                session: &other,
+                made: false,
+                players: names(&["Fay", "Gil"]),
+            },
+        ];
+        assert_eq!(racing(&rooms), names(&["Ana", "Bia"]));
     }
 }

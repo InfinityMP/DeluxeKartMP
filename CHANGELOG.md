@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- The VR in `vr.db` (and on the leaderboard) is the server's own: it moves by what the player's game says, but by no
+  more than 60 a race the server saw them play in a worldwide room with somebody (`DELUXEKARTMP_VR_PER_RACE`). A game
+  that says 99,999 no longer gets it.
+- On its first start, an older `vr.db` puts everyone back at 1000; what their games said stays in a new `claimed`
+  column. Also new: `raced_total` (seconds raced) and `cut` (changes cut short).
+- Not tested in a real race yet. The 60 is a ceiling chosen above what races are seen to give, not the game's rule.
+
 ## 0.3.0
 
 - Players can see the open rooms in the in-game menu: their state, players and course. A room for friends is listed
