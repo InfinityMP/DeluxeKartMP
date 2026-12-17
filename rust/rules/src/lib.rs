@@ -22,32 +22,40 @@ pub const PRODUCT: product::Product = product::Product {
 pub const ACCESS_KEY: &str = "09c1c475";
 pub const GAME_SERVER: u32 = 0x2B30_9E01;
 
-/// A worldwide race, as the game names it when it looks for one.
+/// A worldwide race, as the game names it when it looks for one (seen in its searches).
 const WORLDWIDE_RACE: u32 = 1;
+/// A regional race. The game (4.0.1) picks a course for modes 1 and 3 and a battle arena for 2 and 4; its online menu
+/// has World and Regional. So 3 is taken to be a regional race, not yet seen in a search. Regional races move the
+/// same VR as worldwide ones; battles have a VR of their own, left alone here.
+const REGIONAL_RACE: u32 = 3;
 /// Where it puts the player's VR.
 const VR_ATTRIBUTE: usize = 1;
 
-/// The VR in a search for a worldwide race. Other searches are left alone until it is known what they carry.
-fn vr_of(want: &MatchmakeSession) -> Option<u32> {
-    let vr = *want.attribs.get(VR_ATTRIBUTE)?;
-    (want.game_mode == WORLDWIDE_RACE && vr <= vr::MAX).then_some(vr)
+/// A race the VR counts: worldwide or regional.
+fn is_race(game_mode: u32) -> bool {
+    matches!(game_mode, WORLDWIDE_RACE | REGIONAL_RACE)
 }
 
-/// What a status page calls a room a search opened. The numbers of the game's other modes are not known yet.
+/// The VR in a search for a race. Other searches are left alone until it is known what they carry.
+fn vr_of(want: &MatchmakeSession) -> Option<u32> {
+    let vr = *want.attribs.get(VR_ATTRIBUTE)?;
+    (is_race(want.game_mode) && vr <= vr::MAX).then_some(vr)
+}
+
+/// What a status page calls a room a search opened. The numbers of the game's other modes are not confirmed yet.
 fn kind(room: &MatchmakeSession) -> &'static str {
-    if room.game_mode == WORLDWIDE_RACE {
+    if is_race(room.game_mode) {
         "race"
     } else {
         "match"
     }
 }
 
-/// The players racing worldwide in these rooms: those of every room a search opened for a worldwide race, with at
-/// least two players.
+/// The players racing in these rooms: those of every room a search opened for a race, with at least two players.
 fn racing(rooms: &[RoomNow<'_>]) -> Vec<String> {
     rooms
         .iter()
-        .filter(|r| !r.made && r.session.game_mode == WORLDWIDE_RACE && r.players.len() >= 2)
+        .filter(|r| !r.made && is_race(r.session.game_mode) && r.players.len() >= 2)
         .flat_map(|r| r.players.iter().cloned())
         .collect()
 }
@@ -57,6 +65,8 @@ pub fn game(args: &[String]) -> NexGame {
     let store = vr::for_command(args).map(Arc::new);
     let watch = store.clone().map(|store| -> npln_server::Watch {
         Box::new(move |name, id, want| {
+            // Each search's mode and attributes, until the numbers of the game's modes are confirmed.
+            eprintln!("search: {name} game_mode {} attribs {:?}", want.game_mode, want.attribs);
             if let Some(vr) = vr_of(want) {
                 store.saw(name, id, vr);
             }
@@ -99,6 +109,11 @@ mod tests {
             ..Default::default()
         };
         assert_eq!(vr_of(&want), Some(1000));
+        want.game_mode = REGIONAL_RACE;
+        assert_eq!(vr_of(&want), Some(1000), "a regional race");
+        want.game_mode = 4;
+        assert_eq!(vr_of(&want), None, "a battle");
+        want.game_mode = 1;
         want.attribs[1] = u32::MAX;
         assert_eq!(vr_of(&want), None, "no VR the game can have");
         want.attribs = vec![0, 1000];
@@ -109,9 +124,13 @@ mod tests {
     }
 
     #[test]
-    fn only_worldwide_races_with_somebody_count() {
+    fn only_races_with_somebody_count() {
         let race = MatchmakeSession {
             game_mode: WORLDWIDE_RACE,
+            ..Default::default()
+        };
+        let regional = MatchmakeSession {
+            game_mode: REGIONAL_RACE,
             ..Default::default()
         };
         let other = MatchmakeSession {
@@ -140,7 +159,12 @@ mod tests {
                 made: false,
                 players: names(&["Fay", "Gil"]),
             },
+            RoomNow {
+                session: &regional,
+                made: false,
+                players: names(&["Hal", "Ivo"]),
+            },
         ];
-        assert_eq!(racing(&rooms), names(&["Ana", "Bia"]));
+        assert_eq!(racing(&rooms), names(&["Ana", "Bia", "Hal", "Ivo"]));
     }
 }

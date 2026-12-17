@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.1
+
+- Regional races count toward VR, like worldwide ones. The game (4.0.1) picks a course for session modes 1 and 3 and a battle
+  arena for 2 and 4, so 3 is taken to be a regional race; not yet seen in a real search. Battles stay uncounted (they
+  have a VR of their own).
+- The server log shows every search's mode and attributes (`search: <name> game_mode <n> attribs [...]`), to confirm
+  the modes' numbers.
+
 ## 0.4.0
 
 - The VR in `vr.db` (and on the leaderboard) is the server's own: it moves by what the player's game says, but by no
