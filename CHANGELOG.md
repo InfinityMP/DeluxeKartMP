@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
 
 - The VR in `vr.db` (and on the leaderboard) is the server's own: it moves by what the player's game says, but by no
   more than 60 a race the server saw them play in a worldwide room with somebody (`DELUXEKARTMP_VR_PER_RACE`). A game
