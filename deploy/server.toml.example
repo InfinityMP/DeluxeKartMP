@@ -47,12 +47,15 @@ relay_port = 12525
 cert = "keys/lobby-cert.pem"
 key = "keys/lobby-key.pem"
 
-# Infinity's accounts instead of this server's own, and a place in its server directory.
+# Infinity's accounts instead of this server's own, and a place in its server directory. The url is the accounts' name
+# (their tokens' issuer): it stays https://id.anarqz.dev, though the Identity Provider also answers at id.infinitymp.dev.
 # [identity]
 # url = "https://id.anarqz.dev"
 # also_accept = ["https://play2.example.net"]  # this server's other seat addresses: tokens for them are taken too
 #
 # [announce]
 # endpoint = "https://play.example.net"    # https only: the launcher refuses plain http
-# beholder_url = "https://beholder.anarqz.dev"
+# beholder_url = "https://beholder.infinitymp.dev"
+# (Infinity's official server: endpoint "https://deluxekartmp.infinitymp.dev", with its first address,
+# "https://deluxekartmp.anarqz.dev", in also_accept: launchers that still have that address keep joining.)
 # region = "sa-east"

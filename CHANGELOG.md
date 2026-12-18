@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.4
+
+- License: GNU AGPL-3.0-or-later, with NobodyPlaysLonelyNow's additional terms for the engine. Whoever runs a modified
+  server for players offers them its source. 0.4.3 and earlier keep the GPL-3.0-or-later.
+- Built on NobodyPlaysLonelyNow main (c58c153) instead of its `nex-server` branch: the same NEX server and
+  `also_accept`. `server --version` and the log at start name DeluxeKartMP and its version, then the engine,
+  "Built on NobodyPlaysLonelyNow by anarqz, https://github.com/InfinityMP/NobodyPlaysLonelyNow" and the license.
+- Infinity's directory is `https://beholder.infinitymp.dev` in the README and `deploy/server.toml.example`; the
+  accounts' name stays `https://id.anarqz.dev`. The example shows the official server's address,
+  `https://deluxekartmp.infinitymp.dev`, with `https://deluxekartmp.anarqz.dev` in `also_accept`.
+
 ## 0.4.3
 
 - `[identity] also_accept`: the seat also takes tokens addressed to this server's other addresses, besides

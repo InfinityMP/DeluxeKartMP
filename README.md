@@ -40,7 +40,7 @@ Open these ports, and forward them on a home router:
 | UDP 12525 | relay, for players who cannot reach each other directly |
 
 The launcher shows the servers of Infinity's directory. To be listed there, a server uses Infinity's accounts and a
-public address: `--identity https://id.anarqz.dev --beholder https://beholder.anarqz.dev`. That address
+public address: `--identity https://id.anarqz.dev --beholder https://beholder.infinitymp.dev`. That address
 (`--endpoint`) must be `https://`: the launcher refuses a plain `http://` server. `docker compose --profile https up -d`
 sets HTTPS up, with a domain pointing at the machine.
 
