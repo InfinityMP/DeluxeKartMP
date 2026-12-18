@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.5
+
+- Built on NobodyPlaysLonelyNow 13b7890: `[identity] also_issuer` accepts tokens signed under the Identity Provider's
+  other names, for its move to `https://id.infinitymp.dev`.
+
 ## 0.4.4
 
 - License changed to AGPL-3.0-or-later.
