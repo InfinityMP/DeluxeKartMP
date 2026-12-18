@@ -86,4 +86,10 @@ rest is the shared [NobodyPlaysLonelyNow](https://github.com/InfinityMP/NobodyPl
 - Nothing here contacts the official servers of a platform or a game studio.
 - Not affiliated with, endorsed by or connected to the game's platform holder, publisher or developer.
 
-License: GPL-3.0-or-later. `NOTICE.md` says where the code comes from.
+## License
+
+GNU AGPL-3.0-or-later (`LICENSE`), with NobodyPlaysLonelyNow's additional terms (`npln/ADDITIONAL-TERMS.md`) for the
+engine it is built on. Built on NobodyPlaysLonelyNow by anarqz, https://github.com/InfinityMP/NobodyPlaysLonelyNow
+
+Whoever runs a modified version of this server for players must offer them its source (AGPL section 13). Earlier versions, up to commit
+515b0e9 and release 0.4.3, were released under the GPL-3.0-or-later and keep it. `NOTICE.md` says where the code comes from.
